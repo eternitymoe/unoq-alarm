@@ -326,7 +326,12 @@ EOF
 
 cat > /etc/systemd/zram-generator.conf <<"EOF"
 [zram0]
-zram-size = ram / 2
+zram-size = (ram > 2048) * ram / 2
+compression-algorithm = lz4
+
+[zram1]
+zram-size = (ram <= 2048) * ram / 2
+compression-algorithm = zstd
 EOF
 
 mkdir /run/unoq-build-info
