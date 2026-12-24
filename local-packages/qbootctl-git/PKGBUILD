@@ -1,0 +1,48 @@
+# Maintainer: bakamoe <i@bakamoe.com>
+
+buildarch=8
+
+_pkgname=qbootctl
+pkgname=$_pkgname-git
+pkgver=r31.39a6e6d
+pkgrel=1
+pkgdesc="Utility to manage A/B boot slots on Qualcomm devices"
+arch=('aarch64')
+url="https://github.com/linux-msm/$_pkgname"
+license=('GPL-3.0-or-later' 'GPL-2.0-or-later' 'BSD-3-Clause' 'Apache-2.0' 'LGPL-2.1-or-later')
+depends=('glibc' 'systemd')
+makedepends=('git' 'meson' 'linux-api-headers')
+provides=("$_pkgname")
+conflicts=("$_pkgname")
+source=("git+$url.git"
+        "qbootctl.service")
+sha256sums=('SKIP'
+            'b4a9c2f8f28ad862201e53194fcd6c423f358a4beaf7b55c7e5f5fd1da6792c8')
+
+pkgver() {
+    cd "$_pkgname"
+    printf 'r%s.%s' "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+build() {
+    arch-meson "$_pkgname" build
+    meson compile -C build
+}
+
+package() {
+    meson install -C build --destdir "$pkgdir"
+    # qbootctl.service was copied from Debian's qbootctl 0.2.2-2
+    # https://packages.debian.org/source/sid/qbootctl
+    install -Dm644 qbootctl.service "$pkgdir/usr/lib/systemd/system/qbootctl.service"
+    install -Dm644 "$_pkgname/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+
+    local file
+    for file in bootctrl_impl.c gpt-utils.c ufs-bsg.c; do
+        sed '/\*\//q' "$_pkgname/$file" >> "$pkgdir/usr/share/licenses/$pkgname/BSD-3-Clause"
+    done
+
+    printf '%s\n' \
+        'Copyright 2018 Lennart Poettering <lennart@poettering.net>' \
+        'SPDX-License-Identifier: LGPL-2.1-or-later' \
+        > "$pkgdir/usr/share/licenses/$pkgname/qbootctl.service.copyright"
+}
