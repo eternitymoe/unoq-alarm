@@ -203,8 +203,7 @@ mount -t tmpfs -o mode=0755 tmpfs "$ROOT/run"
 mount --bind "$ROOT/boot" "$ROOT/boot"
 
 # use host resolv.conf during the build
-mv "$ROOT/etc/resolv.conf" "$BUILD/resolv.conf.original"
-cp -L /etc/resolv.conf "$ROOT/etc/resolv.conf"
+cp -L --remove-destination /etc/resolv.conf "$ROOT/etc/resolv.conf"
 
 log "Setting up ALARM image"
 
@@ -229,6 +228,7 @@ pacman -Syyu --noconfirm --needed \
     bluez bluez-utils \
     usbutils dtc \
     git wget openssh sudo vim man-db man-pages \
+    zram-generator \
     aur/qrtr-git aur/rmtfs-git
 
 # no --needed as local version should be prioritized
@@ -324,6 +324,11 @@ LABEL=ALARM_ROOT / ext4 defaults,x-systemd.growfs 0 1
 LABEL=ALARM_BOOT /boot vfat defaults 0 2
 EOF
 
+cat > /etc/systemd/zram-generator.conf <<"EOF"
+[zram0]
+zram-size = ram / 2
+EOF
+
 mkdir /run/unoq-build-info
 pacman -Q > /run/unoq-build-info/installed-packages.txt
 pacman -Qqe > /run/unoq-build-info/explicit-packages.txt
@@ -344,9 +349,8 @@ if [[ -f /var/lib/dbus/machine-id && ! -L /var/lib/dbus/machine-id ]]; then
 fi
 CHROOT
 
-# restore original resolv.conf
-rm -f "$ROOT/etc/resolv.conf"
-mv "$BUILD/resolv.conf.original" "$ROOT/etc/resolv.conf"
+# use stub resolver
+ln -sfn /run/systemd/resolve/stub-resolv.conf "$ROOT/etc/resolv.conf"
 
 cp "$ROOT"/run/unoq-build-info/*-packages.txt "$BUILD/build-info/"
 
