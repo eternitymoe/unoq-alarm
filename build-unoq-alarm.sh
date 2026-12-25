@@ -244,7 +244,7 @@ rm -rf /var/tmp/unoq-packages
 
 echo "LANG=en_US.UTF-8" > /etc/locale.conf
 
-usermod -aG wheel alarm
+usermod -aG wheel,uucp alarm
 install -d -m 0750 /etc/sudoers.d
 printf "%%wheel ALL=(ALL:ALL) ALL\n" > /etc/sudoers.d/90-wheel
 chmod 0440 /etc/sudoers.d/90-wheel
