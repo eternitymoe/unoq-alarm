@@ -220,14 +220,15 @@ sed -i "/^HOOKS=/s/\<autodetect\>//g" /etc/mkinitcpio.conf
 pacman -Syyu --noconfirm --needed \
     archlinuxarm-keyring \
     base base-devel \
-    linux-aarch64 linux-aarch64-headers linux-api-headers \
+    linux-aarch64 linux-aarch64-headers \
     linux-firmware-qcom linux-firmware-atheros \
     glibc-locales \
-    dosfstools \
+    e2fsprogs dosfstools \
     networkmanager wpa_supplicant wireless-regdb \
     bluez bluez-utils \
     usbutils dtc \
-    git wget openssh sudo vim man-db man-pages \
+    bash-completion htop git wget openssh sudo vim \
+    man-db man-pages \
     zram-generator \
     aur/qrtr-git aur/rmtfs-git
 
