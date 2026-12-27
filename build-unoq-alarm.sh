@@ -216,11 +216,16 @@ pacman-key --populate archlinuxarm
 # disable host-specific autodetection before kernel package hooks run
 sed -i "/^HOOKS=/s/\<autodetect\>//g" /etc/mkinitcpio.conf
 
+if pacman -Qq linux-firmware >/dev/null 2>&1; then
+    pacman -Rs --noconfirm linux-firmware
+fi
+
 pacman -Syyu --noconfirm --needed \
     archlinuxarm-keyring \
     base base-devel \
     linux-aarch64 linux-aarch64-headers \
     linux-firmware-qcom linux-firmware-atheros \
+    linux-firmware-realtek \
     glibc-locales \
     e2fsprogs dosfstools \
     networkmanager wpa_supplicant wireless-regdb \
