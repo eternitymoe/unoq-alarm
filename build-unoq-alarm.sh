@@ -24,7 +24,7 @@ ALARM_IMAGE_URL=http://os.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz
 ALARM_KEY=68B3537F39A313B3E574D06777193F152BDBE6A6
 
 # Additional locally-built packages to be installed
-# 2026-12: tqftpserv & qbootctl must be provided locally
+# 2026-12: qbootctl must be provided locally
 LOCAL_PACKAGES="$CURRENT_DIR/local-packages"
 
 # qualcomm-linux/qcom-ptool; 2026-12-16
@@ -73,8 +73,7 @@ fi
 
 require_cmd wget sha256sum bsdtar tar zstd git python3 chroot mount umount mountpoint rsync truncate mkfs.ext4 mkfs.vfat mcopy fsck.ext4 fsck.vfat gpg gpgv gpgconf dirmngr tee
 
-# ensure tqftpserv & qbootctl are provided
-[[ -n "$(find "$LOCAL_PACKAGES" -maxdepth 1 -type f -name 'tqftpserv-*-aarch64.pkg.tar.xz' -print -quit)" ]] || die "missing required local package: tqftpserv"
+# ensure qbootctl is provided
 [[ -n "$(find "$LOCAL_PACKAGES" -maxdepth 1 -type f -name 'qbootctl-*-aarch64.pkg.tar.xz' -print -quit)" ]] || die "missing required local package: qbootctl"
 
 shopt -s nullglob
@@ -230,7 +229,7 @@ pacman -Syyu --noconfirm --needed \
     bash-completion htop git wget openssh sudo vim \
     man-db man-pages \
     zram-generator \
-    aur/qrtr-git aur/rmtfs-git
+    aur/qrtr-git aur/rmtfs-git aur/tqftpserv-git
 
 # no --needed as local version should be prioritized
 shopt -s nullglob
